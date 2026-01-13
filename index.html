@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>SkinClinic</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body{
+ background:#eef2f5;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ height:100vh;
+ font-family:Arial;
+}
+.card{
+ background:white;
+ padding:30px;
+ border-radius:12px;
+ width:320px;
+ text-align:center;
+ box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+button{
+ background:#111827;
+ color:white;
+ border:none;
+ padding:10px 20px;
+ border-radius:6px;
+ cursor:pointer;
+}
+#resultado{margin-top:15px}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>SkinClinic</h2>
+
+<input id="nome" placeholder="Nome"><br><br>
+<input id="telefone" placeholder="Telefone"><br><br>
+<input id="email" placeholder="Email"><br><br>
+
+<button id="salvar">Salvar cliente</button>
+<button id="listar">Listar clientes</button>
+
+<div id="resultado"></div>
+</div>
+
+<script>
+const supabaseUrl = "https://ipaayevpoqllucltvuhj.supabase.co"
+const supabaseKey = "sb_publishable_W8Fb0EBl25_CpE24YnFazg_ff_cBrNk"
+
+const client = window.supabase.createClient(
+  supabaseUrl,
+  supabaseKey
+)
+
+document.getElementById("salvar").onclick = async () => {
+
+  const nome = document.getElementById("nome").value
+  const telefone = document.getElementById("telefone").value
+  const email = document.getElementById("email").value
+
+  const { error } = await client
+  .from("clientes")
+  .insert([{ nome, telefone, email }])
+
+  if(error){
+    resultado.innerHTML = "❌ " + error.message
+  }else{
+    resultado.innerHTML = "✅ Cliente salvo!"
+  }
+}
+
+document.getElementById("listar").onclick = async () => {
+
+  const { data, error } = await client
+  .from("clientes")
+  .select("*")
+
+  if(error){
+    resultado.innerHTML = "❌ " + error.message
+  }else{
+    resultado.innerHTML = JSON.stringify(data,null,2)
+  }
+}
+</script>
+
+</body>
+</html>
